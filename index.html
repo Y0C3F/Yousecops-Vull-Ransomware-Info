@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yousecops — Vull &amp; Ransomware Info</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-theme="nexora" class="flex ys-shell min-h-screen">
+  <!-- Jet-Black Sidebar -->
+  <aside class="ys-sidebar">
+    <div class="px-6 mb-7 flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-[#8be4ff] text-[#072230] flex items-center justify-center font-extrabold text-sm shadow">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <div class="font-extrabold tracking-tight text-sm leading-tight">Yousecops</div>
+        <div class="text-[10px] text-sky-300 font-medium">Vull &amp; Ransomware Info</div>
+      </div>
+    </div>
+
+    <nav class="space-y-1 flex-1">
+      <button class="ys-nav-item active" data-view="overview">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Overview</span>
+      </button>
+      <button class="ys-nav-item" data-view="threat">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Threat Intelligence</span>
+      </button>
+      <button class="ys-nav-item" data-view="victims">
+        <i data-lucide="skull" class="w-4 h-4"></i>
+        <span>Victim Ledger</span>
+      </button>
+      <button class="ys-nav-item" data-view="actors">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Threat Actors</span>
+      </button>
+      <button class="ys-nav-item" data-view="defacements">
+        <i data-lucide="globe" class="w-4 h-4"></i>
+        <span>Defacement Archive</span>
+      </button>
+    </nav>
+
+    <div class="space-y-4 pt-4">
+      <button id="btn-ov-fetch-nvd-side" class="ys-sidebar-footer-btn">
+        <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-300"></i>
+        <span>Sync Live NVD</span>
+      </button>
+      <div class="px-5 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center">YS</div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-white truncate">Y0C3F</div>
+          <div class="text-[10px] text-zinc-400">Threat &amp; Ransomware Intel</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="ys-main">
+    <!-- Top Bar -->
+    <header class="px-6 py-4 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <h1 class="text-lg font-bold text-slate-900">Hello <span class="font-extrabold">Y0C3F</span></h1>
+        <span id="ys-live-date" class="text-xs text-slate-400 font-medium"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="ys-theme-select" class="ys-input px-2.5 py-1.5 text-xs font-semibold cursor-pointer" title="Switch UI Theme">
+          <option value="nexora" selected>Theme: Nexora Teal</option>
+          <option value="kings">Theme: Kings Cyan</option>
+          <option value="aurora">Theme: Aurora Emerald</option>
+        </select>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+          LIVE SYNC · <span id="ys-sync-clock" class="font-mono">--:--:--</span>
+        </span>
+        <div class="relative">
+          <input id="ys-global-search" class="ys-input pl-3 pr-9 py-1.5 w-60 text-xs" placeholder="Search CVE, victim, actor..." />
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5"></i>
+        </div>
+        <button id="btn-clear-all-filters" class="ys-btn-outline">Clear Filters</button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-y-auto space-y-6">
+      <!-- 1. OVERVIEW (Kings Bank-Inspired Executive Layout) -->
+      <section id="view-overview" class="ys-view active space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left Column -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Cyan Hero Card -->
+            <div class="ys-hero-card space-y-4">
+              <div class="flex items-center justify-between text-xs font-semibold text-sky-950/80">
+                <span>Active Tracked Threats (CVEs + Claims)</span>
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="ov-total-threats" class="text-3xl font-extrabold text-slate-950">0</span>
+                <span class="text-xs font-semibold text-sky-950/75">active records</span>
+              </div>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button id="btn-ov-nvd" class="ys-btn-white"><i data-lucide="download-cloud" class="w-3.5 h-3.5 text-sky-700"></i><span>Fetch Live NVD</span></button>
+                <button id="btn-ov-csv" class="ys-btn-teal"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>Export CSV</span></button>
+              </div>
+            </div>
+
+            <!-- Dark Ocean-Teal Highlight Card -->
+            <div class="ys-dark-card space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Ransomware &amp; Extortion Pulse</span>
+                <span class="w-6 h-4 rounded-full bg-white/20 inline-flex items-center justify-end p-0.5"><span class="w-3 h-3 rounded-full bg-sky-300"></span></span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <div id="ov-ransom-claims" class="text-2xl font-extrabold">0</div>
+                  <div class="text-[11px] text-sky-200/80">Tracked Victim Claims</div>
+                </div>
+                <div class="text-right">
+                  <div id="ov-active-groups" class="text-lg font-bold text-sky-300">14 Active</div>
+                  <div class="text-[11px] text-sky-200/80">21 RaaS Profiles</div>
+                </div>
+              </div>
+              <div class="pt-1 flex justify-between items-center text-[11px] text-sky-100/80 border-t border-white/15">
+                <span>Sources: NVD 2.0 · CISA KEV · EPSS · RaaS Ledger</span>
+                <button data-jump="victims" class="underline text-sky-300 font-semibold">Open Ledger →</button>
+              </div>
+            </div>
+
+            <!-- Recent High-Priority Alerts List -->
+            <div class="ys-card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Recent Critical Alerts</h2>
+                <button data-jump="threat" class="text-xs text-sky-700 font-semibold hover:underline">View All →</button>
+              </div>
+              <div class="flex gap-3 border-b border-slate-100 pb-2 text-xs font-semibold">
+                <button class="ov-alert-tab text-sky-700 border-b-2 border-sky-500 pb-1" data-tab="all">All</button>
+                <button class="ov-alert-tab text-slate-400 pb-1" data-tab="critical">Critical</button>
+                <button class="ov-alert-tab text-slate-400 pb-1" data-tab="kev">CISA KEV</button>
+              </div>
+              <div id="ov-alerts-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Semi-Circular SVG Arc Gauge Card -->
+            <div class="ys-card p-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-3">
+                <div>
+                  <div class="text-xs font-semibold text-slate-400 uppercase">KEV &amp; Critical Exposure</div>
+                  <div id="ov-critical-count" class="text-2xl font-extrabold text-slate-900 mt-0.5">0 Critical</div>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></span>
+                    <div><div class="text-slate-400 text-[11px]">CISA KEV Verified</div><div id="ov-kev-count" class="font-bold text-slate-900">0</div></div>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                    <div><div class="text-slate-400 text-[11px]">High EPSS (≥ 0.50)</div><div id="ov-epss-count" class="font-bold text-slate-900">0</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <svg width="190" height="110" viewBox="0 0 190 110">
+                  <path d="M 20 95 A 75 75 0 0 1 170 95" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" />
+                  <path id="ov-gauge-arc" d="M 20 95 A 75 75 0 0 1 170 95" fill="none" stroke="#7be0ff" stroke-width="14" stroke-linecap="round" stroke-dasharray="235.6" stroke-dashoffset="100" />
+                  <text id="ov-gauge-pct" x="95" y="88" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">0%</text>
+                </svg>
+                <div class="text-[11px] text-slate-500 font-medium">Critical Ratio (CVEs in 30d)</div>
+              </div>
+            </div>
+
+            <!-- 3 Mini Wave-Sparkline Quick Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="ys-mini-wave-card">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-sky-800">Threat Intel CVEs</div>
+                  <div id="ov-mini-cve" class="text-lg font-extrabold text-slate-900">0</div>
+                  <button data-jump="threat" class="ys-btn-teal text-[11px] py-1 px-3">Inspect</button>
+                </div>
+                <svg viewBox="0 0 120 32" class="w-full h-7 mt-2"><path d="M0 24 Q 20 8, 45 18 T 90 10 T 120 16 L 120 32 L 0 32 Z" fill="#7be0ff" opacity="0.55"/></svg>
+              </div>
+              <div class="ys-mini-wave-card">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-sky-800">Threat Actors</div>
+                  <div class="text-lg font-extrabold text-slate-900">21 Groups</div>
+                  <button data-jump="actors" class="ys-btn-teal text-[11px] py-1 px-3">Profiles</button>
+                </div>
+                <svg viewBox="0 0 120 32" class="w-full h-7 mt-2"><path d="M0 22 Q 25 14, 55 20 T 95 8 T 120 14 L 120 32 L 0 32 Z" fill="#38bdf8" opacity="0.55"/></svg>
+              </div>
+              <div class="ys-mini-wave-card">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-sky-800">Defacement Mirrors</div>
+                  <div id="ov-mini-mirrors" class="text-lg font-extrabold text-slate-900">0</div>
+                  <button data-jump="defacements" class="ys-btn-teal text-[11px] py-1 px-3">Archive</button>
+                </div>
+                <svg viewBox="0 0 120 32" class="w-full h-7 mt-2"><path d="M0 26 Q 30 10, 60 16 T 100 6 T 120 12 L 120 32 L 0 32 Z" fill="#0ea5e9" opacity="0.55"/></svg>
+              </div>
+            </div>
+
+            <!-- Dual-Bar Weekly Comparison Chart -->
+            <div class="ys-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-slate-900">Weekly Threat Volume Comparison</div>
+                <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span>Ransomware</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#7be0ff]"></span>CVEs</span>
+                </div>
+              </div>
+              <div id="ov-weekly-chart" class="flex items-end justify-between gap-2 pt-2"></div>
+            </div>
+
+            <!-- 6-Tile Top Affected Sectors Breakdown -->
+            <div class="ys-card p-5 space-y-3">
+              <div class="text-sm font-bold text-slate-900">Top Targeted Sectors Breakdown</div>
+              <div id="ov-sectors-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. THREAT INTELLIGENCE CENTER -->
+      <section id="view-threat" class="ys-view space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div class="ys-card p-4 text-center border-l-4 border-sky-400"><div id="ti-stat-total" class="text-2xl font-extrabold font-mono text-sky-700">0</div><div class="text-[11px] text-slate-500 uppercase">In Window</div></div>
+          <div class="ys-card p-4 text-center border-l-4 border-rose-500"><div id="ti-stat-crit" class="text-2xl font-extrabold font-mono text-rose-600">0</div><div class="text-[11px] text-slate-500 uppercase">Critical</div></div>
+          <div class="ys-card p-4 text-center border-l-4 border-amber-500"><div id="ti-stat-high" class="text-2xl font-extrabold font-mono text-amber-600">0</div><div class="text-[11px] text-slate-500 uppercase">High</div></div>
+          <div class="ys-card p-4 text-center border-l-4 border-pink-500"><div id="ti-stat-kev" class="text-2xl font-extrabold font-mono text-pink-600">0</div><div class="text-[11px] text-slate-500 uppercase">KEV Match</div></div>
+          <div class="ys-card p-4 text-center border-l-4 border-indigo-500"><div id="ti-stat-epss" class="text-2xl font-extrabold font-mono text-indigo-600">0</div><div class="text-[11px] text-slate-500 uppercase">EPSS ≥ 0.5</div></div>
+        </div>
+
+        <div class="ys-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+              <button class="ti-time-btn px-3 py-1 rounded-lg text-xs font-bold" data-time="24h">24h</button>
+              <button class="ti-time-btn px-3 py-1 rounded-lg text-xs font-bold" data-time="7d">7d</button>
+              <button class="ti-time-btn px-3 py-1 rounded-lg text-xs font-bold bg-[#8be4ff] text-slate-950" data-time="30d">30d</button>
+              <button class="ti-time-btn px-3 py-1 rounded-lg text-xs font-bold" data-time="90d">90d</button>
+            </div>
+            <select id="ti-sev-filter" class="ys-input px-3 py-1.5 text-xs">
+              <option value="all">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+            </select>
+            <input id="ti-search" class="ys-input px-3 py-1.5 flex-1 min-w-[200px]" placeholder="Search CVE ID, product, or keyword..." />
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+              <input id="ti-kev-only" type="checkbox" class="accent-sky-600" />
+              <span>KEV Only</span>
+            </label>
+            <button id="btn-ti-fetch-nvd" class="ys-btn-teal">Fetch Live NVD</button>
+            <button id="btn-ti-export" class="ys-btn-outline">Export CSV</button>
+            <button id="btn-ti-clear" class="ys-btn-outline">Clear Filters</button>
+          </div>
+          <div id="ti-top-products" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="ys-card overflow-x-auto">
+          <table class="ys-table">
+            <thead><tr><th>CVE ID</th><th>Severity</th><th>CVSS</th><th>Published</th><th>Products</th><th>Intel Notes</th><th>KEV</th><th>EPSS</th></tr></thead>
+            <tbody id="ti-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="rounded-2xl bg-zinc-950 text-sky-300 p-4 font-mono text-xs max-h-44 overflow-y-auto space-y-1">
+          <div class="text-emerald-400 font-bold mb-1">▶ THREAT INTEL CONSOLE</div>
+          <div id="ti-console-body"></div>
+        </div>
+      </section>
+
+      <!-- 3. RANSOMWARE VICTIM LEDGER -->
+      <section id="view-victims" class="ys-view space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="ys-card p-4 space-y-1">
+            <div class="text-[11px] font-bold text-rose-600 uppercase">RANSOMWARE.LIVE</div>
+            <div id="rw-feed-extortion" class="text-xs text-slate-600 space-y-0.5"></div>
+            <a href="https://github.com/jmousqueton/ransomware.live" target="_blank" rel="noreferrer" class="text-[11px] text-sky-700 font-semibold">Visit Source ↗</a>
+          </div>
+          <div class="ys-card p-4 space-y-1">
+            <div class="text-[11px] font-bold text-indigo-600 uppercase">RANSOMLOOK.IO</div>
+            <div class="text-xs text-slate-600">Akira · Black Basta · RansomHub Onion Monitors</div>
+            <a href="https://www.ransomlook.io/" target="_blank" rel="noreferrer" class="text-[11px] text-sky-700 font-semibold">Visit Onion Monitor ↗</a>
+          </div>
+          <div class="ys-card p-4 space-y-1">
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">KASPERSKY CYBERMAP</div>
+            <div class="text-xs text-slate-600">Global OAS Threat Telemetry</div>
+            <a href="https://cybermap.kaspersky.com/" target="_blank" rel="noreferrer" class="text-[11px] text-sky-700 font-semibold">View Cybermap ↗</a>
+          </div>
+          <div class="ys-card p-4 space-y-1">
+            <div class="text-[11px] font-bold text-amber-700 uppercase">RANSOM-DB.COM</div>
+            <div class="text-xs text-slate-600">Breach &amp; Leak Database Index</div>
+            <a href="https://www.ransom-db.com/live-updates" target="_blank" rel="noreferrer" class="text-[11px] text-sky-700 font-semibold">Visit Ransom-DB ↗</a>
+          </div>
+        </div>
+
+        <div class="ys-card p-4 flex flex-wrap items-center gap-3">
+          <input id="vl-search" class="ys-input px-3 py-1.5 flex-1 min-w-[200px]" placeholder="Search victim, group, country..." />
+          <select id="vl-date" class="ys-input px-3 py-1.5 text-xs">
+            <option value="all">All Time</option>
+            <option value="24h">Last 24 Hours</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </select>
+          <select id="vl-country" class="ys-input px-3 py-1.5 text-xs"><option value="All">All Countries</option></select>
+          <select id="vl-sector" class="ys-input px-3 py-1.5 text-xs"><option value="All">All Sectors</option></select>
+          <button id="btn-vl-clear" class="ys-btn-outline">Clear Filters</button>
+          <span id="vl-count" class="text-xs text-slate-500 font-medium"></span>
+        </div>
+
+        <div class="ys-card overflow-x-auto">
+          <table class="ys-table">
+            <thead><tr><th>ID</th><th>Threat Group</th><th>Victim Target</th><th>Sector</th><th>Country</th><th>Status</th><th>Publish Date</th><th>Details / Source</th></tr></thead>
+            <tbody id="vl-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. THREAT ACTORS -->
+      <section id="view-actors" class="ys-view space-y-5">
+        <div class="ys-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Ransomware Threat Actor Profiles (21 Groups)</h2>
+            <p class="text-xs text-slate-500">Click any group to inspect Known Aliases, MITRE ATT&amp;CK TTP mappings, Attack History, and CISA/MITRE reports.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="act-search" class="ys-input px-3 py-1.5 w-60" placeholder="Filter actor or sector..." />
+            <button id="btn-act-clear" class="ys-btn-outline">Clear</button>
+          </div>
+        </div>
+        <div id="act-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 5. DEFACEMENT ARCHIVE -->
+      <section id="view-defacements" class="ys-view space-y-5">
+        <div class="ys-card p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Defaced Mirrors Ledger</h2>
+            <p class="text-xs text-slate-500">Web defacement archive inspired by Zone-H with static capture previews.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="df-date" class="ys-input px-3 py-1.5 text-xs">
+              <option value="all">All Time</option>
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+            <input id="df-search" class="ys-input px-3 py-1.5 w-52" placeholder="Search defacer or URL..." />
+            <button id="btn-df-clear" class="ys-btn-outline">Clear</button>
+            <a href="https://www.zone-h.org/archive?hz=1" target="_blank" rel="noreferrer" class="ys-btn-teal">Zone-H Source ↗</a>
+          </div>
+        </div>
+        <div class="ys-card overflow-x-auto">
+          <table class="ys-table">
+            <thead><tr><th>Mirror ID</th><th>Date</th><th>Defacer Group</th><th>Target Compromised</th><th>Server OS</th><th>Preview</th></tr></thead>
+            <tbody id="df-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Modal (Threat Actor TTPs & Defacement Mirror Capture) -->
+  <div id="ys-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="ys-card w-full max-w-3xl max-h-[88vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 id="ys-modal-title" class="text-base font-extrabold text-slate-900">Details</h3>
+        <button id="ys-modal-close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">✕</button>
+      </div>
+      <div id="ys-modal-body" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
