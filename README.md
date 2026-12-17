@@ -4,6 +4,7 @@
 [![Live NVD](https://img.shields.io/badge/NVD_API-v2.0_Live-0e6f8c?style=for-the-badge)](https://services.nvd.nist.gov/)
 [![Live Sync](https://img.shields.io/badge/Auto--Sync-1s_Real--Time-10b981?style=for-the-badge)](MODE_OPERATOIRE.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=for-the-badge)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?style=for-the-badge)](https://y0c3f.github.io/Yousecops-Vull-Ransomware-Info/)
 
 **Yousecops — Vull & Ransomware Info** is a focused, zero-backend **Vulnerability & Ransomware Intelligence Platform** extracted from **YouSecOps** (`Threat Intelligence Center` + `Ransomware Intelligence Module`), featuring **1-second automatic real-time synchronization**, **Clear Filters** across all views, and **3 selectable UI themes** (**Nexora Teal** default, **Kings Cyan**, and **Aurora Emerald**).
 
